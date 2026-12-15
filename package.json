@@ -1,0 +1,30 @@
+{
+  "name": "@inherent.design/hermes",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Private GitHub maintenance with durable intake and explicit agent handoffs",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/inherent-design/hermes.git"
+  },
+  "engines": {
+    "node": ">=24 <27"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "format": "prettier --write '**/*.{md,json,ts}'",
+    "format:check": "prettier --check '**/*.{md,json,ts}'",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test docs/checks/*.test.ts",
+    "check:proofs": "node scripts/check-proofs.ts",
+    "check": "pnpm format:check && pnpm typecheck && pnpm test && pnpm check:proofs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2"
+  }
+}

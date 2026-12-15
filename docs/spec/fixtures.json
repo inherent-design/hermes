@@ -1,0 +1,428 @@
+{
+  "Policy": {
+    "schemaVersion": 1,
+    "kind": "repository-policy",
+    "repository": {
+      "host": "github.com",
+      "id": "123",
+      "name": "fixture/project"
+    },
+    "revision": 1,
+    "enabled": true,
+    "routeId": "maintenance",
+    "tasks": ["triage", "dependency-maintenance", "security"],
+    "events": ["pull_request", "dependabot_alert"],
+    "effects": {
+      "edit": "disabled",
+      "commit": "disabled",
+      "push": "disabled",
+      "merge": "disabled",
+      "prepareRelease": "disabled",
+      "publishRelease": "disabled",
+      "collapseComment": "disabled",
+      "pushRefs": ["refs/heads/dev"]
+    },
+    "limits": {
+      "maxConcurrentJobs": 1,
+      "maxWebhookBytes": 1048576,
+      "maxSourceBytes": 2097152,
+      "maxReportBytes": 65536,
+      "maxPendingCases": 1000,
+      "maxStoredBytes": 67108864,
+      "minimumFreeBytes": 8589934592,
+      "receiptRetentionDays": 30,
+      "resolvedReportRetentionDays": 90
+    },
+    "moderationRuleDigests": []
+  },
+  "Event": {
+    "schemaVersion": 1,
+    "kind": "event",
+    "id": "10000000-0000-4000-8000-000000000001",
+    "deliveryId": "10000000-0000-4000-8000-000000000002",
+    "repositoryId": "123",
+    "payloadDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "event": "pull_request",
+    "action": "opened",
+    "object": {
+      "kind": "pull-request",
+      "providerId": "PR_fixture",
+      "number": 1
+    },
+    "receivedAt": "2026-01-01T00:00:00Z"
+  },
+  "Case": {
+    "schemaVersion": 1,
+    "kind": "case",
+    "id": "10000000-0000-4000-8000-000000000004",
+    "repositoryId": "123",
+    "revision": 1,
+    "object": {
+      "kind": "pull-request",
+      "providerId": "PR_fixture",
+      "number": 1
+    },
+    "source": {
+      "observationId": "10000000-0000-4000-8000-000000000003",
+      "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observedAt": "2026-01-01T00:00:00Z",
+      "coverage": {
+        "state": "complete"
+      },
+      "updatedAt": "2026-01-01T00:00:00Z",
+      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "baseCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "state": "pending"
+  },
+  "Assignment": {
+    "schemaVersion": 1,
+    "kind": "assignment",
+    "id": "10000000-0000-4000-8000-000000000005",
+    "caseId": "10000000-0000-4000-8000-000000000004",
+    "repositoryId": "123",
+    "revision": 1,
+    "caseRevision": 1,
+    "sourceObservationId": "10000000-0000-4000-8000-000000000003",
+    "policyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "task": "dependency-maintenance",
+    "routeId": "maintenance",
+    "hostId": "10000000-0000-4000-8000-000000000006",
+    "state": "claimed"
+  },
+  "NativeSlot": {
+    "schemaVersion": 1,
+    "kind": "native-slot",
+    "id": "10000000-0000-4000-8000-000000000007",
+    "hostId": "10000000-0000-4000-8000-000000000006",
+    "assignmentId": "10000000-0000-4000-8000-000000000005",
+    "routeId": "maintenance",
+    "threadId": "fixture-thread",
+    "generation": 1,
+    "dispatchId": "10000000-0000-4000-8000-000000000008",
+    "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "phase": "running",
+    "turnId": "fixture-turn"
+  },
+  "MailboxEntry": {
+    "schemaVersion": 1,
+    "kind": "mailbox-entry",
+    "id": "10000000-0000-4000-8000-000000000009",
+    "assignment": {
+      "schemaVersion": 1,
+      "kind": "assignment",
+      "id": "10000000-0000-4000-8000-000000000005",
+      "caseId": "10000000-0000-4000-8000-000000000004",
+      "repositoryId": "123",
+      "revision": 1,
+      "caseRevision": 1,
+      "sourceObservationId": "10000000-0000-4000-8000-000000000003",
+      "policyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "task": "dependency-maintenance",
+      "routeId": "maintenance",
+      "hostId": "10000000-0000-4000-8000-000000000006",
+      "state": "claimed"
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "state": "received"
+  },
+  "Report": {
+    "schemaVersion": 1,
+    "kind": "report",
+    "id": "10000000-0000-4000-8000-000000000010",
+    "assignmentId": "10000000-0000-4000-8000-000000000005",
+    "caseId": "10000000-0000-4000-8000-000000000004",
+    "repositoryId": "123",
+    "sourceObservationId": "10000000-0000-4000-8000-000000000003",
+    "policyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "disposition": "prepare-fix",
+    "summary": "The selected dependency update needs a reviewed patch and repository checks.",
+    "coverage": {
+      "state": "complete"
+    },
+    "checks": [
+      {
+        "name": "repository checks",
+        "result": "not-run",
+        "evidence": [],
+        "reason": "Fixture only; no repository task ran."
+      }
+    ],
+    "evidence": [],
+    "candidateCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "EffectIntent": {
+    "schemaVersion": 1,
+    "kind": "effect-intent",
+    "id": "10000000-0000-4000-8000-000000000011",
+    "commandId": "10000000-0000-4000-8000-000000000012",
+    "assignmentId": "10000000-0000-4000-8000-000000000005",
+    "caseId": "10000000-0000-4000-8000-000000000004",
+    "repositoryId": "123",
+    "expectedCaseRevision": 1,
+    "sourceObservationId": "10000000-0000-4000-8000-000000000003",
+    "policyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "target": {
+      "kind": "push",
+      "ref": "refs/heads/dev",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expectedRemoteCommit": null
+    }
+  },
+  "EffectOutcome": {
+    "schemaVersion": 1,
+    "kind": "effect-outcome",
+    "id": "10000000-0000-4000-8000-000000000013",
+    "commandId": "10000000-0000-4000-8000-000000000014",
+    "effectId": "10000000-0000-4000-8000-000000000011",
+    "intentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "state": "unknown",
+    "observedAt": "2026-01-01T00:00:00Z",
+    "evidence": [],
+    "summary": "Response was lost; inspect the exact remote ref before any retry.",
+    "expectedRevision": 1
+  },
+  "ClaimRequest": {
+    "schemaVersion": 1,
+    "kind": "claim-request",
+    "commandId": "10000000-0000-4000-8000-000000000015",
+    "hostId": "10000000-0000-4000-8000-000000000006",
+    "caseId": "10000000-0000-4000-8000-000000000004",
+    "expectedCaseRevision": 1,
+    "sourceObservationId": "10000000-0000-4000-8000-000000000003",
+    "policyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "task": "dependency-maintenance",
+    "routeId": "maintenance"
+  },
+  "AckRequest": {
+    "schemaVersion": 1,
+    "kind": "ack-request",
+    "commandId": "10000000-0000-4000-8000-000000000016",
+    "assignmentId": "10000000-0000-4000-8000-000000000005",
+    "expectedRevision": 1,
+    "deliveryId": "10000000-0000-4000-8000-000000000009",
+    "state": "received"
+  },
+  "PolicyUpdate": {
+    "schemaVersion": 1,
+    "kind": "policy-update",
+    "commandId": "10000000-0000-4000-8000-000000000017",
+    "expectedRevision": 0,
+    "policy": {
+      "schemaVersion": 1,
+      "kind": "repository-policy",
+      "repository": {
+        "host": "github.com",
+        "id": "123",
+        "name": "fixture/project"
+      },
+      "revision": 1,
+      "enabled": true,
+      "routeId": "maintenance",
+      "tasks": ["triage", "dependency-maintenance", "security"],
+      "events": ["pull_request", "dependabot_alert"],
+      "effects": {
+        "edit": "disabled",
+        "commit": "disabled",
+        "push": "disabled",
+        "merge": "disabled",
+        "prepareRelease": "disabled",
+        "publishRelease": "disabled",
+        "collapseComment": "disabled",
+        "pushRefs": ["refs/heads/dev"]
+      },
+      "limits": {
+        "maxConcurrentJobs": 1,
+        "maxWebhookBytes": 1048576,
+        "maxSourceBytes": 2097152,
+        "maxReportBytes": 65536,
+        "maxPendingCases": 1000,
+        "maxStoredBytes": 67108864,
+        "minimumFreeBytes": 8589934592,
+        "receiptRetentionDays": 30,
+        "resolvedReportRetentionDays": 90
+      },
+      "moderationRuleDigests": []
+    }
+  },
+  "PauseRequest": {
+    "schemaVersion": 1,
+    "kind": "pause-request",
+    "commandId": "10000000-0000-4000-8000-000000000018",
+    "expectedRevision": 1,
+    "paused": true
+  },
+  "ReadRequest": {
+    "schemaVersion": 1,
+    "kind": "read-request",
+    "caseId": "10000000-0000-4000-8000-000000000004"
+  },
+  "Problem": {
+    "schemaVersion": 1,
+    "kind": "problem",
+    "requestId": "10000000-0000-4000-8000-000000000019",
+    "code": "OUTCOME_UNKNOWN",
+    "message": "The push result is unknown; inspect its recorded target.",
+    "retry": "inspect",
+    "effectState": "unknown"
+  },
+  "Receipt": {
+    "schemaVersion": 1,
+    "kind": "receipt",
+    "commandId": "10000000-0000-4000-8000-000000000015",
+    "recordId": "10000000-0000-4000-8000-000000000005",
+    "revision": 1,
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "replayed": false
+  },
+  "Hello": {
+    "schemaVersion": 1,
+    "kind": "hello",
+    "hostId": "10000000-0000-4000-8000-000000000006",
+    "schemaVersions": [1],
+    "capabilities": [
+      "exclusive-driver",
+      "durable-journal",
+      "native-readback",
+      "source-binding",
+      "effect-readback"
+    ]
+  },
+  "SyncPage": {
+    "schemaVersion": 1,
+    "kind": "sync-page",
+    "workspaceRevision": 1,
+    "items": [
+      {
+        "schemaVersion": 1,
+        "kind": "case",
+        "id": "10000000-0000-4000-8000-000000000004",
+        "repositoryId": "123",
+        "revision": 1,
+        "object": {
+          "kind": "pull-request",
+          "providerId": "PR_fixture",
+          "number": 1
+        },
+        "source": {
+          "observationId": "10000000-0000-4000-8000-000000000003",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observedAt": "2026-01-01T00:00:00Z",
+          "coverage": {
+            "state": "complete"
+          },
+          "updatedAt": "2026-01-01T00:00:00Z",
+          "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "baseCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "state": "pending"
+      }
+    ],
+    "nextCursor": null
+  },
+  "SourceCapture": {
+    "schemaVersion": 1,
+    "kind": "source-capture",
+    "repositoryId": "123",
+    "object": {
+      "kind": "pull-request",
+      "providerId": "PR_fixture",
+      "number": 1
+    },
+    "sourceObservationId": "10000000-0000-4000-8000-000000000003",
+    "content": {
+      "kind": "pull-request",
+      "title": "Update a dependency",
+      "body": "Synthetic source only.",
+      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "baseCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "files": [
+        {
+          "path": "package.json",
+          "status": "modified",
+          "patch": "Synthetic diff only."
+        }
+      ]
+    }
+  },
+  "ReadResponse": {
+    "schemaVersion": 1,
+    "kind": "read-response",
+    "case": {
+      "schemaVersion": 1,
+      "kind": "case",
+      "id": "10000000-0000-4000-8000-000000000004",
+      "repositoryId": "123",
+      "revision": 1,
+      "object": {
+        "kind": "pull-request",
+        "providerId": "PR_fixture",
+        "number": 1
+      },
+      "source": {
+        "observationId": "10000000-0000-4000-8000-000000000003",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedAt": "2026-01-01T00:00:00Z",
+        "coverage": {
+          "state": "complete"
+        },
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "baseCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "state": "pending"
+    },
+    "capture": {
+      "schemaVersion": 1,
+      "kind": "source-capture",
+      "repositoryId": "123",
+      "object": {
+        "kind": "pull-request",
+        "providerId": "PR_fixture",
+        "number": 1
+      },
+      "sourceObservationId": "10000000-0000-4000-8000-000000000003",
+      "content": {
+        "kind": "pull-request",
+        "title": "Update a dependency",
+        "body": "Synthetic source only.",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "baseCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "files": [
+          {
+            "path": "package.json",
+            "status": "modified",
+            "patch": "Synthetic diff only."
+          }
+        ]
+      }
+    }
+  },
+  "SourceUpdate": {
+    "schemaVersion": 1,
+    "kind": "source-update",
+    "commandId": "10000000-0000-4000-8000-000000000020",
+    "caseId": "10000000-0000-4000-8000-000000000004",
+    "expectedCaseRevision": 1,
+    "source": {
+      "observationId": "10000000-0000-4000-8000-000000000003",
+      "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observedAt": "2026-01-01T00:00:00Z",
+      "coverage": {
+        "state": "complete"
+      },
+      "updatedAt": "2026-01-01T00:00:00Z",
+      "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "baseCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "DriverTransfer": {
+    "schemaVersion": 1,
+    "kind": "driver-transfer",
+    "commandId": "10000000-0000-4000-8000-000000000021",
+    "expectedRevision": 1,
+    "fromHostId": "10000000-0000-4000-8000-000000000006",
+    "toHostId": "10000000-0000-4000-8000-000000000022",
+    "settlementDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+}

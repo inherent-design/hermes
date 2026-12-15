@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+node_modules/
+.tools/
+artifacts/
+dist/
+.wrangler/

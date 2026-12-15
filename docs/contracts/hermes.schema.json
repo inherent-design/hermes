@@ -1,0 +1,1720 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/inherent-design/hermes/blob/main/docs/contracts/hermes.schema.json",
+  "title": "Hermes serialized contracts",
+  "description": "Checkpoint-0 specification; shape validation does not establish cross-record authority, execution or durability.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Policy"
+    },
+    {
+      "$ref": "#/$defs/Event"
+    },
+    {
+      "$ref": "#/$defs/Case"
+    },
+    {
+      "$ref": "#/$defs/Assignment"
+    },
+    {
+      "$ref": "#/$defs/NativeSlot"
+    },
+    {
+      "$ref": "#/$defs/MailboxEntry"
+    },
+    {
+      "$ref": "#/$defs/Report"
+    },
+    {
+      "$ref": "#/$defs/EffectIntent"
+    },
+    {
+      "$ref": "#/$defs/EffectOutcome"
+    },
+    {
+      "$ref": "#/$defs/ClaimRequest"
+    },
+    {
+      "$ref": "#/$defs/AckRequest"
+    },
+    {
+      "$ref": "#/$defs/PolicyUpdate"
+    },
+    {
+      "$ref": "#/$defs/PauseRequest"
+    },
+    {
+      "$ref": "#/$defs/ReadRequest"
+    },
+    {
+      "$ref": "#/$defs/Problem"
+    },
+    {
+      "$ref": "#/$defs/Receipt"
+    },
+    {
+      "$ref": "#/$defs/Hello"
+    },
+    {
+      "$ref": "#/$defs/SyncPage"
+    },
+    {
+      "$ref": "#/$defs/SourceCapture"
+    },
+    {
+      "$ref": "#/$defs/ReadResponse"
+    },
+    {
+      "$ref": "#/$defs/SourceUpdate"
+    },
+    {
+      "$ref": "#/$defs/DriverTransfer"
+    }
+  ],
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "Commit": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "RepositoryId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$"
+    },
+    "Time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "RouteId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "Ref": {
+      "type": "string",
+      "pattern": "^refs/heads/[A-Za-z0-9_./-]{1,200}$"
+    },
+    "Cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "Mode": {
+      "enum": ["disabled", "owner", "agent"]
+    },
+    "Task": {
+      "enum": ["triage", "dependency-maintenance", "security", "moderation"]
+    },
+    "Repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "const": "github.com"
+        },
+        "id": {
+          "$ref": "#/$defs/RepositoryId"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        }
+      },
+      "required": ["host", "id", "name"]
+    },
+    "Artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": ["id", "digest", "bytes", "mediaType"]
+    },
+    "Coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": ["complete", "partial", "unavailable"]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": ["state"]
+    },
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "observationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "observedAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "headCommit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "baseCommit": {
+          "$ref": "#/$defs/Commit"
+        }
+      },
+      "required": ["observationId", "digest", "observedAt", "coverage"]
+    },
+    "Object": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "issue",
+            "pull-request",
+            "issue-comment",
+            "review",
+            "review-comment",
+            "dependabot-alert",
+            "code-scanning-alert",
+            "secret-scanning-alert",
+            "advisory"
+          ]
+        },
+        "providerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": ["kind", "providerId"]
+    },
+    "Limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxConcurrentJobs": {
+          "const": 1
+        },
+        "maxWebhookBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1048576
+        },
+        "maxSourceBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 2097152
+        },
+        "maxReportBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 65536
+        },
+        "maxPendingCases": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "maxStoredBytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 67108864
+        },
+        "minimumFreeBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1099511627776
+        },
+        "receiptRetentionDays": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 365
+        },
+        "resolvedReportRetentionDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        }
+      },
+      "required": [
+        "maxConcurrentJobs",
+        "maxWebhookBytes",
+        "maxSourceBytes",
+        "maxReportBytes",
+        "maxPendingCases",
+        "maxStoredBytes",
+        "minimumFreeBytes",
+        "receiptRetentionDays",
+        "resolvedReportRetentionDays"
+      ]
+    },
+    "EffectPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "edit": {
+          "$ref": "#/$defs/Mode"
+        },
+        "commit": {
+          "$ref": "#/$defs/Mode"
+        },
+        "push": {
+          "$ref": "#/$defs/Mode"
+        },
+        "merge": {
+          "$ref": "#/$defs/Mode"
+        },
+        "prepareRelease": {
+          "$ref": "#/$defs/Mode"
+        },
+        "publishRelease": {
+          "$ref": "#/$defs/Mode"
+        },
+        "collapseComment": {
+          "$ref": "#/$defs/Mode"
+        },
+        "pushRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 32,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "edit",
+        "commit",
+        "push",
+        "merge",
+        "prepareRelease",
+        "publishRelease",
+        "collapseComment",
+        "pushRefs"
+      ]
+    },
+    "Policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "repository-policy"
+        },
+        "repository": {
+          "$ref": "#/$defs/Repository"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "routeId": {
+          "$ref": "#/$defs/RouteId"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Task"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "issues",
+              "issue_comment",
+              "pull_request",
+              "pull_request_review",
+              "pull_request_review_comment",
+              "dependabot_alert",
+              "code_scanning_alert",
+              "secret_scanning_alert"
+            ]
+          },
+          "maxItems": 8,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "effects": {
+          "$ref": "#/$defs/EffectPolicy"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "moderationRuleDigests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Digest"
+          },
+          "maxItems": 32,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "repository",
+        "revision",
+        "enabled",
+        "routeId",
+        "tasks",
+        "events",
+        "effects",
+        "limits",
+        "moderationRuleDigests"
+      ]
+    },
+    "Event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "event"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "deliveryId": {
+          "$ref": "#/$defs/Id"
+        },
+        "repositoryId": {
+          "$ref": "#/$defs/RepositoryId"
+        },
+        "payloadDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "object": {
+          "$ref": "#/$defs/Object"
+        },
+        "receivedAt": {
+          "$ref": "#/$defs/Time"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "deliveryId",
+        "repositoryId",
+        "payloadDigest",
+        "event",
+        "action",
+        "object",
+        "receivedAt"
+      ]
+    },
+    "Case": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "case"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "repositoryId": {
+          "$ref": "#/$defs/RepositoryId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "object": {
+          "$ref": "#/$defs/Object"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "state": {
+          "enum": ["awaiting-source", "pending", "triaged", "needs-owner", "closed", "ignored"]
+        }
+      },
+      "required": ["schemaVersion", "kind", "id", "repositoryId", "revision", "object", "state"],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "not": {
+                  "const": "awaiting-source"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/Source"
+              }
+            },
+            "required": ["source"]
+          }
+        }
+      ]
+    },
+    "Assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "assignment"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "caseId": {
+          "$ref": "#/$defs/Id"
+        },
+        "repositoryId": {
+          "$ref": "#/$defs/RepositoryId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "caseRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sourceObservationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "policyDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "task": {
+          "$ref": "#/$defs/Task"
+        },
+        "routeId": {
+          "$ref": "#/$defs/RouteId"
+        },
+        "hostId": {
+          "$ref": "#/$defs/Id"
+        },
+        "state": {
+          "enum": [
+            "claimed",
+            "adopted",
+            "dispatching",
+            "running",
+            "outcome-unknown",
+            "completed",
+            "superseded",
+            "cancelled"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "caseId",
+        "repositoryId",
+        "revision",
+        "caseRevision",
+        "sourceObservationId",
+        "policyDigest",
+        "task",
+        "routeId",
+        "hostId",
+        "state"
+      ]
+    },
+    "NativeSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "native-slot"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "hostId": {
+          "$ref": "#/$defs/Id"
+        },
+        "assignmentId": {
+          "$ref": "#/$defs/Id"
+        },
+        "routeId": {
+          "$ref": "#/$defs/RouteId"
+        },
+        "threadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dispatchId": {
+          "$ref": "#/$defs/Id"
+        },
+        "inputDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "phase": {
+          "enum": ["reserved", "dispatching", "running", "outcome-unknown", "settled"]
+        },
+        "turnId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "hostId",
+        "assignmentId",
+        "routeId",
+        "threadId",
+        "generation",
+        "dispatchId",
+        "inputDigest",
+        "phase"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "running"
+              }
+            }
+          },
+          "then": {
+            "required": ["turnId"],
+            "properties": {
+              "turnId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
+          }
+        }
+      ]
+    },
+    "MailboxEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "mailbox-entry"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "assignment": {
+          "$ref": "#/$defs/Assignment"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "state": {
+          "enum": ["received", "acknowledged", "adopted", "settled"]
+        }
+      },
+      "required": ["schemaVersion", "kind", "id", "assignment", "createdAt", "state"]
+    },
+    "Check": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "enum": ["passed", "failed", "not-run"]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Artifact"
+          },
+          "maxItems": 16,
+          "minItems": 0
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": ["name", "result", "evidence"]
+    },
+    "Report": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "report"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "assignmentId": {
+          "$ref": "#/$defs/Id"
+        },
+        "caseId": {
+          "$ref": "#/$defs/Id"
+        },
+        "repositoryId": {
+          "$ref": "#/$defs/RepositoryId"
+        },
+        "sourceObservationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "policyDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "disposition": {
+          "enum": [
+            "fix-now",
+            "prepare-fix",
+            "wait-upstream",
+            "not-affected",
+            "accepted-risk",
+            "needs-evidence",
+            "no-action",
+            "needs-owner"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        },
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "maxItems": 32,
+          "minItems": 0
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Artifact"
+          },
+          "maxItems": 32,
+          "minItems": 0
+        },
+        "candidateCommit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "revisitWhen": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "assignmentId",
+        "caseId",
+        "repositoryId",
+        "sourceObservationId",
+        "policyDigest",
+        "disposition",
+        "summary",
+        "coverage",
+        "checks",
+        "evidence"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "enum": ["wait-upstream", "accepted-risk"]
+              }
+            }
+          },
+          "then": {
+            "required": ["revisitWhen"],
+            "properties": {
+              "revisitWhen": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CommitTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "commit"
+        },
+        "routeId": {
+          "$ref": "#/$defs/RouteId"
+        },
+        "baseCommit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "patchDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "messageDigest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "required": ["kind", "routeId", "baseCommit", "patchDigest", "messageDigest"]
+    },
+    "PushTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "push"
+        },
+        "ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "commit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "expectedRemoteCommit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Commit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["kind", "ref", "commit", "expectedRemoteCommit"]
+    },
+    "MergeTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "merge"
+        },
+        "pullRequest": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "headCommit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "baseCommit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "method": {
+          "enum": ["merge", "squash", "rebase"]
+        },
+        "checksDigest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "required": ["kind", "pullRequest", "headCommit", "baseCommit", "method", "checksDigest"]
+    },
+    "CandidateTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "prepare-release"
+        },
+        "commit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checksDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Artifact"
+          },
+          "maxItems": 64,
+          "minItems": 0
+        }
+      },
+      "required": ["kind", "commit", "tag", "checksDigest", "artifacts"]
+    },
+    "PublishTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "publish-release"
+        },
+        "commit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "candidateDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "checksDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Artifact"
+          },
+          "maxItems": 64,
+          "minItems": 0
+        }
+      },
+      "required": ["kind", "commit", "tag", "candidateDigest", "checksDigest", "artifacts"]
+    },
+    "CollapseTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "collapse-comment"
+        },
+        "commentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "bodyDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "ruleDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "classifier": {
+          "const": "SPAM"
+        }
+      },
+      "required": ["kind", "commentId", "bodyDigest", "updatedAt", "ruleDigest", "classifier"]
+    },
+    "Target": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/CommitTarget"
+        },
+        {
+          "$ref": "#/$defs/PushTarget"
+        },
+        {
+          "$ref": "#/$defs/MergeTarget"
+        },
+        {
+          "$ref": "#/$defs/CandidateTarget"
+        },
+        {
+          "$ref": "#/$defs/PublishTarget"
+        },
+        {
+          "$ref": "#/$defs/CollapseTarget"
+        }
+      ]
+    },
+    "EffectIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "effect-intent"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Id"
+        },
+        "assignmentId": {
+          "$ref": "#/$defs/Id"
+        },
+        "caseId": {
+          "$ref": "#/$defs/Id"
+        },
+        "repositoryId": {
+          "$ref": "#/$defs/RepositoryId"
+        },
+        "expectedCaseRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sourceObservationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "policyDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "commandId",
+        "assignmentId",
+        "caseId",
+        "repositoryId",
+        "expectedCaseRevision",
+        "sourceObservationId",
+        "policyDigest",
+        "target"
+      ]
+    },
+    "EffectOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "effect-outcome"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Id"
+        },
+        "effectId": {
+          "$ref": "#/$defs/Id"
+        },
+        "intentDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "state": {
+          "enum": ["confirmed", "failed-before-effect", "unknown"]
+        },
+        "observedAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Artifact"
+          },
+          "maxItems": 32,
+          "minItems": 0
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "commandId",
+        "effectId",
+        "intentDigest",
+        "state",
+        "observedAt",
+        "evidence",
+        "summary",
+        "expectedRevision"
+      ]
+    },
+    "ClaimRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "claim-request"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Id"
+        },
+        "hostId": {
+          "$ref": "#/$defs/Id"
+        },
+        "caseId": {
+          "$ref": "#/$defs/Id"
+        },
+        "expectedCaseRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sourceObservationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "policyDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "task": {
+          "$ref": "#/$defs/Task"
+        },
+        "routeId": {
+          "$ref": "#/$defs/RouteId"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "commandId",
+        "hostId",
+        "caseId",
+        "expectedCaseRevision",
+        "sourceObservationId",
+        "policyDigest",
+        "task",
+        "routeId"
+      ]
+    },
+    "AckRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "ack-request"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Id"
+        },
+        "assignmentId": {
+          "$ref": "#/$defs/Id"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deliveryId": {
+          "$ref": "#/$defs/Id"
+        },
+        "state": {
+          "enum": ["received", "adopted", "settled"]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "commandId",
+        "assignmentId",
+        "expectedRevision",
+        "deliveryId",
+        "state"
+      ]
+    },
+    "PolicyUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "policy-update"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Id"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "policy": {
+          "$ref": "#/$defs/Policy"
+        }
+      },
+      "required": ["schemaVersion", "kind", "commandId", "expectedRevision", "policy"]
+    },
+    "PauseRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "pause-request"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Id"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "paused": {
+          "type": "boolean"
+        },
+        "repositoryId": {
+          "$ref": "#/$defs/RepositoryId"
+        }
+      },
+      "required": ["schemaVersion", "kind", "commandId", "expectedRevision", "paused"]
+    },
+    "ReadRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "read-request"
+        },
+        "caseId": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": ["schemaVersion", "kind", "caseId"]
+    },
+    "Problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "problem"
+        },
+        "requestId": {
+          "$ref": "#/$defs/Id"
+        },
+        "code": {
+          "enum": [
+            "INVALID_INPUT",
+            "UNAUTHENTICATED",
+            "NOT_ENROLLED",
+            "REVISION_CONFLICT",
+            "IDENTITY_CONFLICT",
+            "SOURCE_CHANGED",
+            "POLICY_CHANGED",
+            "DRIVER_BUSY",
+            "CAPACITY_EXCEEDED",
+            "ACCESS_UNAVAILABLE",
+            "UNSUPPORTED_CAPABILITY",
+            "OUTCOME_UNKNOWN",
+            "CURSOR_EXPIRED"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "retry": {
+          "enum": ["never", "same-request", "refresh", "inspect"]
+        },
+        "effectState": {
+          "enum": ["not-started", "confirmed", "unknown"]
+        }
+      },
+      "required": ["schemaVersion", "kind", "requestId", "code", "message", "retry", "effectState"],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "OUTCOME_UNKNOWN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "retry": {
+                "const": "inspect"
+              },
+              "effectState": {
+                "const": "unknown"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "receipt"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Id"
+        },
+        "recordId": {
+          "$ref": "#/$defs/Id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "replayed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "commandId",
+        "recordId",
+        "revision",
+        "digest",
+        "replayed"
+      ]
+    },
+    "Hello": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "hello"
+        },
+        "hostId": {
+          "$ref": "#/$defs/Id"
+        },
+        "schemaVersions": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "exclusive-driver",
+              "durable-journal",
+              "native-readback",
+              "source-binding",
+              "effect-readback"
+            ]
+          },
+          "maxItems": 5,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": ["schemaVersion", "kind", "hostId", "schemaVersions", "capabilities"]
+    },
+    "SyncPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "sync-page"
+        },
+        "workspaceRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Policy"
+              },
+              {
+                "$ref": "#/$defs/Case"
+              },
+              {
+                "$ref": "#/$defs/Assignment"
+              },
+              {
+                "$ref": "#/$defs/Report"
+              },
+              {
+                "$ref": "#/$defs/EffectIntent"
+              },
+              {
+                "$ref": "#/$defs/EffectOutcome"
+              }
+            ]
+          },
+          "maxItems": 100,
+          "minItems": 0
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["schemaVersion", "kind", "workspaceRevision", "items", "nextCursor"]
+    },
+    "ConversationContent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "conversation"
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 131072
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": ["kind", "body"]
+    },
+    "PullRequestContent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "pull-request"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 131072
+        },
+        "headCommit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "baseCommit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "files": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "status": {
+                "enum": [
+                  "added",
+                  "modified",
+                  "removed",
+                  "renamed",
+                  "copied",
+                  "changed",
+                  "unchanged"
+                ]
+              },
+              "patch": {
+                "type": "string",
+                "maxLength": 131072
+              }
+            },
+            "required": ["path", "status"]
+          }
+        }
+      },
+      "required": ["kind", "title", "body", "headCommit", "baseCommit", "files"]
+    },
+    "SecurityContent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "security"
+        },
+        "category": {
+          "enum": ["dependabot", "code-scanning", "secret-scanning", "advisory"]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "severity": {
+          "enum": ["critical", "high", "medium", "low", "unknown"]
+        },
+        "identifiers": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "locations": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        }
+      },
+      "required": ["kind", "category", "summary", "severity", "identifiers", "locations"]
+    },
+    "SourceCapture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "source-capture"
+        },
+        "repositoryId": {
+          "$ref": "#/$defs/RepositoryId"
+        },
+        "object": {
+          "$ref": "#/$defs/Object"
+        },
+        "sourceObservationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "content": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConversationContent"
+            },
+            {
+              "$ref": "#/$defs/PullRequestContent"
+            },
+            {
+              "$ref": "#/$defs/SecurityContent"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "repositoryId",
+        "object",
+        "sourceObservationId",
+        "content"
+      ]
+    },
+    "ReadResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "read-response"
+        },
+        "case": {
+          "$ref": "#/$defs/Case"
+        },
+        "capture": {
+          "$ref": "#/$defs/SourceCapture"
+        }
+      },
+      "required": ["schemaVersion", "kind", "case"]
+    },
+    "SourceUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "source-update"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Id"
+        },
+        "caseId": {
+          "$ref": "#/$defs/Id"
+        },
+        "expectedCaseRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": ["schemaVersion", "kind", "commandId", "caseId", "expectedCaseRevision", "source"]
+    },
+    "DriverTransfer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "driver-transfer"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Id"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fromHostId": {
+          "$ref": "#/$defs/Id"
+        },
+        "toHostId": {
+          "$ref": "#/$defs/Id"
+        },
+        "settlementDigest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "commandId",
+        "expectedRevision",
+        "fromHostId",
+        "toHostId",
+        "settlementDigest"
+      ]
+    }
+  }
+}
